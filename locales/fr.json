@@ -1292,6 +1292,8 @@
         "companion_wireless_swd": "SWD sans fil",
         "companion_wifi_mode": "Mode Wi-Fi",
         "companion_wifi_band": "Bande AP",
+        "companion_buzzer_alerts": "Alertes du vibreur",
+        "companion_capture_tone": "Ton de capture",
         "companion_band_24": "2.4 GHz",
         "companion_band_5": "5 GHz",
         "companion_wifi_wep": "WEP",

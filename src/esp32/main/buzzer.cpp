@@ -1,6 +1,9 @@
 #include "buzzer.hpp"
+#include "network_identity.hpp"
 #include "driver/gpio.h"
 #include "driver/ledc.h"
+#include "esp_timer.h"
+#include "nvs.h"
 
 namespace openosc::companion {
 namespace {
@@ -72,6 +75,62 @@ bool Buzzer::startNote(uint32_t now) {
     return true;
 }
 
+void Buzzer::load() {
+    alerts_ = bootCue_ = false;
+    nvs_handle_t nvs;
+    if (nvs_open(SettingsNamespace, NVS_READONLY, &nvs) != ESP_OK) return;
+    uint8_t value = 0;
+    if (nvs_get_u8(nvs, "alerts", &value) == ESP_OK) alerts_ = value == 1;
+    if (nvs_get_u8(nvs, "buzz_boot", &value) == ESP_OK) bootCue_ = value == 1;
+    nvs_close(nvs);
+}
+bool Buzzer::setAlerts(bool enabled) {
+    nvs_handle_t nvs;
+    if (nvs_open(SettingsNamespace, NVS_READWRITE, &nvs) != ESP_OK) return false;
+    const bool saved = nvs_set_u8(nvs, "alerts", enabled ? 1 : 0) == ESP_OK && nvs_commit(nvs) == ESP_OK;
+    nvs_close(nvs);
+    if (saved) alerts_ = enabled;
+    return saved;
+}
+bool Buzzer::markBoot() {
+    nvs_handle_t nvs;
+    if (nvs_open(SettingsNamespace, NVS_READWRITE, &nvs) != ESP_OK) return false;
+    const bool saved = nvs_set_u8(nvs, "buzz_boot", 1) == ESP_OK && nvs_commit(nvs) == ESP_OK;
+    nvs_close(nvs);
+    return saved;
+}
+bool Buzzer::takeBoot() {
+    const bool due = bootCue_;
+    bootCue_ = false;
+    if (!due) return false;
+    nvs_handle_t nvs;
+    if (nvs_open(SettingsNamespace, NVS_READWRITE, &nvs) == ESP_OK) {
+        nvs_erase_key(nvs, "buzz_boot");
+        nvs_commit(nvs);
+        nvs_close(nvs);
+    }
+    return alerts_;
+}
+bool Buzzer::cue(Cue cue) {
+    if (cue != Cue::Find && (!alerts_ || playing())) return false;
+    static constexpr BuzzerNote connected[] = {{880, 70}, {1175, 120}};
+    static constexpr BuzzerNote disconnected[] = {{440, 120}};
+    static constexpr BuzzerNote update[] = {{660, 80}, {880, 80}};
+    static constexpr BuzzerNote ready[] = {{988, 70}, {1318, 140}};
+    static constexpr BuzzerNote find[] = {{1760, 100}, {0, 80}, {1760, 100}, {0, 80}, {1760, 180}};
+    const BuzzerNote *notes = connected;
+    size_t count = 2;
+    switch (cue) {
+    case Cue::Connected: break;
+    case Cue::Disconnected: notes = disconnected; count = 1; break;
+    case Cue::Update: notes = update; break;
+    case Cue::Ready: notes = ready; break;
+    case Cue::Find: notes = find; count = 5; break;
+    }
+    uint8_t data[5 * BuzzerNoteBytes];
+    for (size_t i = 0; i < count; ++i) writeBuzzerNote(data + i * BuzzerNoteBytes, notes[i]);
+    return play(data, count * BuzzerNoteBytes, uint32_t(esp_timer_get_time() / 1000));
+}
 bool Buzzer::output(unsigned frequencyHz) {
     if (configured_) {
         if (ledc_stop(Speed, Channel, 0) != ESP_OK) return false;

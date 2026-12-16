@@ -213,6 +213,18 @@ inline constexpr char DictionaryEs[] = R"json({
   "Settings could not be queued": "No se pudieron poner en cola los ajustes",
   "The hostname list is too long.": "La lista de nombres de host es demasiado larga.",
   "Unexpected request body": "Cuerpo de solicitud inesperado",
+  "Buzzer": "Zumbador",
+  "Optional tones on GPIO1. Status tones play only while the module is awake. Find plays when you ask, even if status tones are off. Leave status tones off when GPIO1 is not wired.": "Tonos opcionales en GPIO1. Los tonos de estado solo suenan mientras el módulo está despierto. Buscar suena cuando lo pides, aunque los tonos de estado estén apagados. Déjalos apagados si GPIO1 no está conectado.",
+  "Status tones": "Tonos de estado",
+  "Save status tones": "Guardar tonos de estado",
+  "Find this module": "Buscar este módulo",
+  "Play a tone on GPIO1.": "Reproducir un tono en GPIO1.",
+  "Status tones are on.": "Los tonos de estado están activados.",
+  "Status tones are off.": "Los tonos de estado están desactivados.",
+  "Playing a tone on GPIO1.": "Reproduciendo un tono en GPIO1.",
+  "The buzzer is busy.": "El zumbador está ocupado.",
+  "Could not save status tones": "No se pudieron guardar los tonos de estado",
+  "Invalid buzzer form": "Formulario del zumbador no válido",
   "Unknown language": "Idioma desconocido"
 })json";
 }

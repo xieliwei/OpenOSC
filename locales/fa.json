@@ -864,6 +864,12 @@
         "companion_wifi_band": {
             "full": "باند AP"
         },
+        "companion_buzzer_alerts": {
+            "full": "هشدارهای زنگ"
+        },
+        "companion_capture_tone": {
+            "full": "صدای ثبت"
+        },
         "companion_band_24": {
             "full": "\u200E2.4 GHz\u200E"
         },

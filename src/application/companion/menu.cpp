@@ -113,7 +113,8 @@ class CompanionRows final : public ui::PropertyList {
 public:
     enum class Page { Main, WifiOptions, Bluetooth, Time, Development, Scan, Password };
     enum Row { Power, WirelessSwd, Wifi, TxPower, Band, WifiSignal, Networks, Tcp, Ble, BleSignal, Idle, Sync, Zone, Utc, Local,
-               Network, Address, ApPassword, Pin, Development, GroupWifi, GroupBle, GroupTime, GroupDevelopment, RowCount };
+               Network, Address, ApPassword, Pin, Development, GroupWifi, GroupBle, GroupTime, GroupDevelopment,
+               BuzzerAlerts, CaptureTone, RowCount };
 
     const char *title() const override {
         static constexpr TextId titles[] = {TextId::MsgWirelessModule, TextId::CompanionWifiOptionsTitle, TextId::CompanionBluetoothTitle,
@@ -162,7 +163,7 @@ public:
         case Band: return link().status().wifiBandSupported ? PropertyKind::Choice : PropertyKind::Info;
         case TxPower: return link().status().wifiPower ? PropertyKind::Choice : PropertyKind::Info;
         case Development: return link().status().developmentAvailable ? PropertyKind::Toggle : PropertyKind::Info;
-        case Tcp: case Ble: return PropertyKind::Toggle;
+        case Tcp: case Ble: case BuzzerAlerts: case CaptureTone: return PropertyKind::Toggle;
         case WirelessSwd: case Networks: case Sync: return PropertyKind::Action;
         default: return PropertyKind::Info;
         }
@@ -173,7 +174,8 @@ public:
             T::CompanionWifiBand, T::CompanionWifiSignal, T::CompanionFindNetworks, T::CompanionWifiScpi, T::CompanionBluetooth,
             T::CompanionBleSignal, T::CompanionSleepIdle, T::CompanionSyncTime, T::CompanionTimeZone,
             T::CompanionUtc, T::CompanionLocalTime, T::CompanionNetwork, T::CompanionAddress, T::CompanionApPassword, T::CompanionBlePin,
-            T::CompanionDevelopment, T::CompanionWifiOptions, T::CompanionBluetoothGroup, T::CompanionTime, T::CompanionDevelopmentGroup};
+            T::CompanionDevelopment, T::CompanionWifiOptions, T::CompanionBluetoothGroup, T::CompanionTime, T::CompanionDevelopmentGroup,
+            T::CompanionBuzzerAlerts, T::CompanionCaptureTone};
         static_assert(sizeof names / sizeof *names == RowCount);
         if (listed()) {
             const auto item = this->item(row);
@@ -199,6 +201,8 @@ public:
             static constexpr TextId states[] = {TextId::Off, TextId::CompanionStarting, TextId::On, TextId::CompanionStopping,
                                                 TextId::CompanionNoReply, TextId::CompanionSwd};
             i18n::copy(out, size, link().waitingForCapture() ? TextId::CompanionWaitingCapture : states[unsigned(link().state()) % 6]);
+        } else if (item == BuzzerAlerts || item == CaptureTone) {
+            PropertyList::value(row, out, size);
         } else if (item == Zone) {
             companion::TimeZone::format(link().zone(), out, size);
         } else if (item == Utc || item == Local) {
@@ -253,6 +257,7 @@ public:
         if (!listed()) return 0;
         const auto item = this->item(row);
         if (item == Zone) return companion::TimeZone::Count; // A setting of the instrument: also with the module off.
+        if (item == BuzzerAlerts || item == CaptureTone) return 2;
         if (link().state() != Link::State::On) return 0;
         if (item == TxPower) return link().status().wifiPower ? companion::WifiPowerCount : 0;
         if (item == Band) return link().status().wifiBandSupported ? companion::WifiBandCount : 0;
@@ -269,6 +274,8 @@ public:
         if (item == Ble) return bool(status.flags & Flag::Ble);
         if (item == Tcp) return bool(status.flags & Flag::Tcp);
         if (item == Development) return status.developmentEnabled;
+        if (item == BuzzerAlerts) return link().buzzerAlerts();
+        if (item == CaptureTone) return link().captureTone();
         if (item == Idle) for (unsigned i = 0; i < options(row); ++i) if (companion::IdleMinutes[i] == status.idle) return i;
         return 0;
     }
@@ -300,6 +307,8 @@ public:
         case Tcp: return link().set(Command::Tcp, index);
         case Ble: return link().set(Command::Bluetooth, index);
         case Development: return showDevelopment_ && link().set(Command::DevelopmentMode, index);
+        case BuzzerAlerts: link().buzzerAlerts(index); return true;
+        case CaptureTone: link().captureTone(index); return true;
         default: return false;
         }
     }
@@ -315,7 +324,7 @@ private:
     // Each page's rows in order; Development and its group only where the firmware allows them.
     const Row *rows(Page shown, unsigned &n) const {
         static constexpr Row main[] = {Power, Wifi, Address, Networks, Network, GroupWifi, GroupBle, GroupTime, Idle, GroupDevelopment};
-        static constexpr Row wifi[] = {WifiSignal, TxPower, Band, Tcp, ApPassword};
+        static constexpr Row wifi[] = {WifiSignal, TxPower, Band, Tcp, ApPassword, BuzzerAlerts, CaptureTone};
         static constexpr Row ble[] = {Ble, BleSignal, Pin};
         static constexpr Row time[] = {Sync, Zone, Local, Utc};
         static constexpr Row development[] = {Development, WirelessSwd};
@@ -386,6 +395,15 @@ void ApplicationController::companionKeys(uint32_t keys, uint32_t now) {
     const auto result = navigator_.keys(keys, menu);
     if (result == Outcome::Changed && prefs_.utcOffsetQuarters != link.zone()) { // Time zone: kept with the settings.
         prefs_.utcOffsetQuarters = link.zone();
+        changed(now);
+    }
+    if (result == Outcome::Changed && prefs_.meter.buzzerAlerts != link.buzzerAlerts()) {
+        prefs_.meter.buzzerAlerts = link.buzzerAlerts();
+        buzzerAlertsPush_ = true;
+        changed(now);
+    }
+    if (result == Outcome::Changed && prefs_.scope.captureTone != link.captureTone()) {
+        prefs_.scope.captureTone = link.captureTone();
         changed(now);
     }
     if (result == Outcome::Changed && menu.item(navigator_.row()) == Menu::Wifi)
@@ -493,6 +511,13 @@ void ApplicationController::serviceCompanion(uint32_t now, scpi::Engine &engine)
         const bool fitted = companionAnswered_ || (!manualWakeFailed && prefs_.companionInstalled());
         if (fitted != prefs_.companionInstalled()) { prefs_.setCompanionInstalled(fitted); changed(now); }
     }
+    if (state == Link::State::On) {
+        if (!buzzerAlertsSeenOn_) buzzerAlertsPush_ = true;
+        buzzerAlertsSeenOn_ = true;
+    } else if (state == Link::State::Off || state == Link::State::Unavailable) buzzerAlertsSeenOn_ = false;
+    if (buzzerAlertsPush_ && state == Link::State::On && link.status().reported &&
+        link.set(Command::BuzzerAlerts, prefs_.meter.buzzerAlerts))
+        buzzerAlertsPush_ = false;
     if (companionRestoreMode_ != 0xFF && state == Link::State::On && link.status().reported) {
         // An already awake module (for example after a wireless SWD install) keeps its active network.
         if (link.status().developmentEnabled || link.status().mode != Mode::Off ||

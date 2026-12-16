@@ -368,6 +368,8 @@
     "companion_wireless_swd": "Drahtloses SWD",
     "companion_wifi_mode": "WLAN-Modus",
     "companion_wifi_band": "AP-Band",
+        "companion_buzzer_alerts": "Summer-Hinweise",
+        "companion_capture_tone": "Ton bei Einzelaufnahme",
     "companion_band_24": "2.4 GHz",
     "companion_band_5": "5 GHz",
     "companion_wifi_wep": "WEP",

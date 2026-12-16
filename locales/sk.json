@@ -1320,6 +1320,8 @@
         "companion_wireless_swd": "Bezdrôtové SWD",
         "companion_wifi_mode": "Režim Wi-Fi",
         "companion_wifi_band": "Pásmo AP",
+        "companion_buzzer_alerts": "Upozornenia bzučiaka",
+        "companion_capture_tone": "Tón záznamu",
         "companion_band_24": "2.4 GHz",
         "companion_band_5": "5 GHz",
         "companion_wifi_wep": "WEP",

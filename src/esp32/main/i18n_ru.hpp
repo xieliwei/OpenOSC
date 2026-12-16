@@ -213,6 +213,18 @@ inline constexpr char DictionaryRu[] = R"json({
   "Settings could not be queued": "Не удалось поставить настройки в очередь",
   "The hostname list is too long.": "Список имён хостов слишком длинный.",
   "Unexpected request body": "Неожиданное тело запроса",
+  "Buzzer": "Зуммер",
+  "Optional tones on GPIO1. Status tones play only while the module is awake. Find plays when you ask, even if status tones are off. Leave status tones off when GPIO1 is not wired.": "Необязательные тоны на GPIO1. Тоны состояния звучат, только пока модуль не спит. Поиск звучит по запросу, даже если тоны выключены. Оставьте их выключенными, если GPIO1 не подключён.",
+  "Status tones": "Тоны состояния",
+  "Save status tones": "Сохранить тоны состояния",
+  "Find this module": "Найти этот модуль",
+  "Play a tone on GPIO1.": "Воспроизвести тон на GPIO1.",
+  "Status tones are on.": "Тоны состояния включены.",
+  "Status tones are off.": "Тоны состояния выключены.",
+  "Playing a tone on GPIO1.": "Воспроизведение тона на GPIO1.",
+  "The buzzer is busy.": "Зуммер занят.",
+  "Could not save status tones": "Не удалось сохранить тоны состояния",
+  "Invalid buzzer form": "Неверная форма зуммера",
   "Unknown language": "Неизвестный язык"
 })json";
 }
