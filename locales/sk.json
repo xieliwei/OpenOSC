@@ -277,8 +277,8 @@
         "shortcut_cursor_settings": "Nastavenia kurzora",
         "shortcut_measurements": "Meranie",
         "shortcut_acquisition": "Zber dát (Akvizícia)",
-        "usb_auto_only": "Auto (iba {mhz} MHz)",
-        "usb_enabled_only": "Povolené (iba {mhz} MHz)",
+        "usb_auto_only": "Auto ({mhz} a 280 MHz)",
+        "usb_enabled_only": "Povolené ({mhz} a 280 MHz)",
         "disabled": "Zakázaný",
         "enabled": "Povolený",
         "auto": {

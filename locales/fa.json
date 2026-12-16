@@ -4572,10 +4572,10 @@
             "compact": "{time}"
         },
         "usb_auto_only": {
-            "full": "خودکار (فقط {mhz} MHz)"
+            "full": "خودکار ({mhz} و 280 MHz)"
         },
         "usb_enabled_only": {
-            "full": "فعال (فقط {mhz} MHz)"
+            "full": "فعال ({mhz} و 280 MHz)"
         },
         "usb_off_at": {
             "full": "{mode}، خاموش در {mhz}"

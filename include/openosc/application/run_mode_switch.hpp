@@ -67,9 +67,9 @@ struct RunModeChoice {
         return chosen != saved || (committedRow && chosen != active);
     }
 };
-// USB Remote runs at 200 MHz (100 MS/s per channel), the only profile with a USB data link: Remote is
-// entered only when that profile runs with every user resumed, and changes made for Remote never
-// overwrite the user's Standalone profile (the setting), which is restored when Remote ends.
+// USB Remote still runs at 200 MHz (100 MS/s per channel). Standalone USB is also allowed on the
+// 280 MHz profile (ClockPolicy::ExperimentalMode); Remote is entered only at Mode, and changes made
+// for Remote never overwrite the user's Standalone profile, which is restored when Remote ends.
 struct RemoteClock {
     static constexpr uint32_t Mode = usb::ClockPolicy::Mode;
     // The target runs with every user resumed.
@@ -83,8 +83,8 @@ struct RemoteClock {
         return !entered(r) && r.outcome != RunModeSwitch::Outcome::Refused &&
                r.outcome != RunModeSwitch::Outcome::Disrupted && r.active != previous && previous < RunModeCount;
     }
-    // A host may ask for any profile in Standalone (280/360 then end its own USB link: ClockPolicy);
-    // in Remote only for 200 MHz.
+    // A host may ask for any profile in Standalone. 280 MHz keeps the USB link (experimental);
+    // 360 MHz and the HSI fallback end it (ClockPolicy). In Remote only 200 MHz is allowed.
     static constexpr bool allowed(uint32_t mode, bool remote) { return !remote || mode == Mode; }
     static constexpr bool persists(bool remote) { return !remote; }
 };

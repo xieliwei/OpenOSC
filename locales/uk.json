@@ -359,10 +359,10 @@
         },
         "shortcut_measurements": "Вимірювання",
         "shortcut_acquisition": "Збір даних",
-        "usb_auto_only": "Авто (лише {mhz} MHz)",
+        "usb_auto_only": "Авто ({mhz} і 280 MHz)",
         "usb_enabled_only": {
-            "full": "Увімкнено (лише {mhz} MHz)",
-            "short": "Увімк. (лише {mhz} MHz)"
+            "full": "Увімкнено ({mhz} і 280 MHz)",
+            "short": "Увімк. ({mhz}/280)"
         },
         "disabled": "Вимкнено",
         "enabled": "Увімкнено",
