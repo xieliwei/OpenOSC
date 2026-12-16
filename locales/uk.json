@@ -1311,6 +1311,8 @@
         "companion_wireless_swd": "Бездротовий SWD",
         "companion_wifi_mode": "Режим Wi-Fi",
         "companion_wifi_band": "Діапазон точки доступу",
+        "companion_buzzer_alerts": "Сигнали зумера",
+        "companion_capture_tone": "Тон захоплення",
         "companion_band_24": "2.4 GHz",
         "companion_band_5": "5 GHz",
         "companion_wifi_wep": "WEP",

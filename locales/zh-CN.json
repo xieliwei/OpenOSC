@@ -1101,6 +1101,8 @@
         "companion_wireless_swd": "无线 SWD",
         "companion_wifi_mode": "Wi-Fi 模式",
         "companion_wifi_band": "AP 频段",
+        "companion_buzzer_alerts": "蜂鸣提示",
+        "companion_capture_tone": "单次采集提示音",
         "companion_band_24": "2.4 GHz",
         "companion_band_5": "5 GHz",
         "companion_wifi_wep": "WEP",

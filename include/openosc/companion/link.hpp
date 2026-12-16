@@ -59,6 +59,11 @@ public:
     // The time zone's offset from UTC in quarter hours (Preferences::utcOffsetQuarters); applied by localTime().
     void zone(int8_t quarters) { if (quarters != zone_) { zone_ = quarters; ++revision_; } }
     int8_t zone() const { return zone_; }
+    // Instrument settings shown in Wi-Fi options. The module hears buzzer alerts over Command::BuzzerAlerts.
+    void buzzerAlerts(bool on) { if (on != buzzerAlerts_) { buzzerAlerts_ = on; ++revision_; } }
+    bool buzzerAlerts() const { return buzzerAlerts_; }
+    void captureTone(bool on) { if (on != captureTone_) { captureTone_ = on; ++revision_; } }
+    bool captureTone() const { return captureTone_; }
     uint32_t localTime(uint32_t now) const { return TimeZone::local(time(now), zone_); }
     unsigned revision() const { return revision_; }
     // The notice in the language in force when it is read (a language change applies to it); null: none.
@@ -152,6 +157,7 @@ private:
     bool associationStale_ = false; // The station's band is asked again when the joined network changes.
     bool autoClockPending_ = false;
     bool buzzerAwaitingStatus_ = false;
+    bool buzzerAlerts_ = false, captureTone_ = false;
 };
 Link &link();
 }

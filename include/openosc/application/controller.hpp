@@ -12,6 +12,7 @@
 #include "openosc/input/scope_scale_repeat.hpp"
 #include "openosc/instrument/data_access.hpp"
 #include "openosc/application/measurement_wake.hpp"
+#include "openosc/companion/alert_tones.hpp"
 #include "openosc/measurement/dmm/diode_tones.hpp"
 #include "openosc/usb/auto_policy.hpp"
 #include "openosc/screenshot/writer.hpp"
@@ -437,6 +438,7 @@ private:
     void meterRangeKeys(const KeyEvents &events, uint32_t now); // AUTO/RANGE's press, release, hold in the DMM.
     void serviceMeterRange(); // Closes the open AUTO/RANGE stroke once the DMM screen no longer has the key.
     void serviceDiodeTones(uint32_t now);
+    void serviceBuzzerAlerts(uint32_t now);
     void applyBrightness();
     void shutdownNotice(const char *text, uint32_t now);
     void generatorKeys(uint32_t keys, uint32_t now);
@@ -804,6 +806,8 @@ private:
     double lastMeterCharge_ = 0;
     // The high-voltage warning (GitHub #327) on the latest reading, also under HOLD: a change redraws.
     dmm::VoltageWarningState meterWarning_;
+    companion::AlertPolicy alertTones_;
+    bool buzzerAlertsPush_ = false, buzzerAlertsSeenOn_ = false;
     bool lastMeterWarning_ = false, lastMeterCurrentLoop_ = false;
 #if defined(__arm__) && OPENOSC_BOARD == 703
     dmm::DiodeTones diodeTones_;

@@ -195,6 +195,18 @@ inline constexpr char DictionaryZhCn[] = R"json({
   "Settings could not be queued": "无法将设置加入队列",
   "The hostname list is too long.": "主机名列表过长。",
   "Unexpected request body": "意外的请求正文",
+  "Buzzer": "蜂鸣器",
+  "Optional tones on GPIO1. Status tones play only while the module is awake. Find plays when you ask, even if status tones are off. Leave status tones off when GPIO1 is not wired.": "GPIO1 上的可选提示音。状态音仅在模块唤醒时播放。即使关闭状态音，查找也会应请求播放。若未接线 GPIO1，请保持状态音关闭。",
+  "Status tones": "状态音",
+  "Save status tones": "保存状态音",
+  "Find this module": "查找此模块",
+  "Play a tone on GPIO1.": "在 GPIO1 上播放提示音。",
+  "Status tones are on.": "状态音已开启。",
+  "Status tones are off.": "状态音已关闭。",
+  "Playing a tone on GPIO1.": "正在 GPIO1 上播放提示音。",
+  "The buzzer is busy.": "蜂鸣器正忙。",
+  "Could not save status tones": "无法保存状态音",
+  "Invalid buzzer form": "蜂鸣器表单无效",
   "Unknown language": "未知语言"
 })json";
 }

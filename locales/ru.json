@@ -1260,6 +1260,8 @@
         "companion_wireless_swd": "Беспроводной SWD",
         "companion_wifi_mode": "Режим Wi-Fi",
         "companion_wifi_band": "Диапазон точки доступа",
+        "companion_buzzer_alerts": "Сигналы зуммера",
+        "companion_capture_tone": "Тон захвата",
         "companion_band_24": "2.4 GHz",
         "companion_band_5": "5 GHz",
         "companion_wifi_wep": "WEP",

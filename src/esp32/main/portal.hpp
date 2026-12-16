@@ -1,4 +1,5 @@
 #pragma once
+#include "buzzer.hpp"
 #include "network.hpp"
 #include "file_mailbox.hpp"
 #include "remote_scpi.hpp"
@@ -9,8 +10,9 @@ namespace openosc::companion {
 class Portal {
 public:
     Portal(Network &network, FileMailbox &files, RemoteScpi &remote, const SignalSnapshot &signal,
-           ScpiTrustedHosts &trustedScpiHosts)
-        : network_(network), files_(files), remote_(remote), signal_(signal), trustedScpiHosts_(trustedScpiHosts) {}
+           ScpiTrustedHosts &trustedScpiHosts, Buzzer &buzzer)
+        : network_(network), files_(files), remote_(remote), signal_(signal), trustedScpiHosts_(trustedScpiHosts),
+          buzzer_(buzzer) {}
     void poll(bool up, bool swdReady);
     void stop();
     bool updating() const { return updating_.load(); }
@@ -31,6 +33,7 @@ private:
     RemoteScpi &remote_;
     const SignalSnapshot &signal_;
     ScpiTrustedHosts &trustedScpiHosts_;
+    Buzzer &buzzer_;
     httpd_handle_t server_ = nullptr;
     std::atomic<bool> updating_{false};
     std::atomic<bool> swdReady_{false}, swdFailed_{false};

@@ -195,6 +195,18 @@ inline constexpr char DictionaryDe[] = R"json({
   "Settings could not be queued": "Die Einstellungen konnten nicht in die Warteschlange gestellt werden",
   "The hostname list is too long.": "Die Hostnamenliste ist zu lang.",
   "Unexpected request body": "Unerwarteter Anfrageinhalt",
+  "Buzzer": "Summer",
+  "Optional tones on GPIO1. Status tones play only while the module is awake. Find plays when you ask, even if status tones are off. Leave status tones off when GPIO1 is not wired.": "Optionale Töne an GPIO1. Statustöne nur, solange das Modul wach ist. Suchen spielt auf Anfrage, auch wenn Statustöne aus sind. Statustöne aus lassen, wenn GPIO1 nicht verbunden ist.",
+  "Status tones": "Statustöne",
+  "Save status tones": "Statustöne speichern",
+  "Find this module": "Dieses Modul suchen",
+  "Play a tone on GPIO1.": "Einen Ton auf GPIO1 abspielen.",
+  "Status tones are on.": "Statustöne sind an.",
+  "Status tones are off.": "Statustöne sind aus.",
+  "Playing a tone on GPIO1.": "Ein Ton wird auf GPIO1 abgespielt.",
+  "The buzzer is busy.": "Der Summer ist belegt.",
+  "Could not save status tones": "Statustöne konnten nicht gespeichert werden",
+  "Invalid buzzer form": "Ungültiges Summer-Formular",
   "Unknown language": "Unbekannte Sprache"
 })json";
 }

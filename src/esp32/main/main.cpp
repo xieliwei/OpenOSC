@@ -5,6 +5,7 @@
 #include "network_identity.hpp"
 #include "portal.hpp"
 #include "signal_snapshot.hpp"
+#include "openosc/companion/alert_tones.hpp"
 #include "openosc/companion/protocol.hpp"
 #include "wifi_settings.hpp"
 #include "driver/gpio.h"
@@ -106,6 +107,8 @@ public:
         sleep();
     }
     [[noreturn]] void run(Mode resume, bool developmentBoot) {
+        buzzer_.load();
+        if (buzzer_.takeBoot()) buzzer_.cue(Buzzer::Cue::Ready);
         remote_.initialize();
         const auto boot = milliseconds();
         uint32_t reconnectAt = boot;
@@ -129,7 +132,14 @@ public:
             auto now = milliseconds();
             if (count > 0) lastInputAt = now;
             if (portal_.updating()) buzzer_.stop();
-            else buzzer_.poll(now);
+            else {
+                buzzer_.poll(now);
+                if (initialized) {
+                    bool rising = false;
+                    if (wifiChirp_.edge(buzzer_.alerts(), network_.flags() & Flag::Connected, now, rising))
+                        buzzer_.cue(rising ? Buzzer::Cue::Connected : Buzzer::Cue::Disconnected);
+                }
+            }
             if (initialized) {
                 if (network_.developmentAllowed() && now - developmentStatusAt_ >= DevelopmentAccessMs)
                     network_.clearDevelopmentAccess();
@@ -513,6 +523,7 @@ private:
             break;
         case Command::Buzzer: ok = !portal_.updating() && buzzer_.play(r.data, r.size, now); break;
         case Command::BuzzerHold: ok = !portal_.updating() && buzzer_.hold(r.data, r.size, now); break;
+        case Command::BuzzerAlerts: ok = r.size == 1 && r.data[0] < 2 && buzzer_.setAlerts(r.data[0] == 1); break;
         case Command::Clock:
             put32(reply_.data + 1, Network::utc()); reply_.size = 5; break;
         case Command::FileExchange: files_.exchange(r, reply_); break;
@@ -536,7 +547,8 @@ private:
     FileMailbox files_;
     Buzzer buzzer_;
     SignalSnapshot signal_;
-    Portal portal_{network_, files_, remote_, signal_, trustedScpiHosts_};
+    Portal portal_{network_, files_, remote_, signal_, trustedScpiHosts_, buzzer_};
+    StatusChirp wifiChirp_;
     Bluetooth bluetooth_{bridge_};
     Receiver wire_;
     LongFrame long_{};

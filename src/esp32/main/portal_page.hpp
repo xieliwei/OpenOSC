@@ -96,6 +96,18 @@ inline constexpr char SettingsRest[] = R"html(
 <input type="hidden" name="epoch">
 <button>Sync time</button>
 </form>
+<form class="row" method="post" action="/buzzer">
+<div><h3>Buzzer</h3><p class="hint">Optional tones on GPIO1. Status tones play only while the module is awake. Find plays when you ask, even if status tones are off. Leave status tones off when GPIO1 is not wired.</p></div>
+<div class="fields"><label>Status tones <select name="alerts">
+)html";
+inline constexpr char BuzzerEnd[] = R"html(
+</select></label></div>
+<button>Save status tones</button>
+</form>
+<form class="row" method="post" action="/find">
+<div><h3>Find this module</h3><p class="hint">Play a tone on GPIO1.</p></div>
+<button>Find this module</button>
+</form>
 )html";
 inline constexpr char DevelopmentStart[] = R"html(
 <form class="row" method="post" action="/development">
@@ -177,7 +189,7 @@ inline esp_err_t wifiBandRow(httpd_req_t *req, uint8_t band, bool fiveGigahertz)
 
 inline esp_err_t settings(httpd_req_t *req, uint8_t power, uint8_t band, bool fiveGigahertz, const SignalSnapshot::Reading &signal, bool development,
                           bool developmentEnabled, bool swdReady, bool swdFailed, bool relayEnabled, bool relayConnected,
-                          const char *scpiHosts) {
+                          const char *scpiHosts, bool alerts) {
     wifi_mode_t mode = WIFI_MODE_NULL;
     esp_wifi_get_mode(&mode);
     if (begin(req) != ESP_OK || httpd_resp_sendstr_chunk(req, SettingsStart) != ESP_OK ||
@@ -191,6 +203,8 @@ inline esp_err_t settings(httpd_req_t *req, uint8_t power, uint8_t band, bool fi
     if (httpd_resp_sendstr_chunk(req, PowerEnd) != ESP_OK || wifiBandRow(req, band, fiveGigahertz) != ESP_OK ||
         httpd_resp_sendstr_chunk(req, SignalRow) != ESP_OK ||
         httpd_resp_sendstr_chunk(req, SettingsRest) != ESP_OK ||
+        option(req, 0, !alerts, "Off") != ESP_OK || option(req, 1, alerts, "On") != ESP_OK ||
+        httpd_resp_sendstr_chunk(req, BuzzerEnd) != ESP_OK ||
         trustedScpiHosts(req, scpiHosts) != ESP_OK ||
         relayAccess(req, relayEnabled, relayConnected) != ESP_OK ||
         (development && developmentMode(req, developmentEnabled) != ESP_OK)) return ESP_FAIL;

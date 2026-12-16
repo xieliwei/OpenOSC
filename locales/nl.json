@@ -1137,6 +1137,8 @@
         "companion_wireless_swd": "Draadloze SWD",
         "companion_wifi_mode": "Wi-Fi-modus",
         "companion_wifi_band": "AP-band",
+        "companion_buzzer_alerts": "Zoemerwaarschuwingen",
+        "companion_capture_tone": "Opnametoon",
         "companion_band_24": "2.4 GHz",
         "companion_band_5": "5 GHz",
         "companion_wifi_wep": "WEP",

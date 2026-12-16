@@ -119,6 +119,21 @@ esp_err_t Portal::serve(httpd_req_t *req) {
         return httpd_resp_send(req, nullptr, 0);
     }
     if (!std::strcmp(req->uri, "/files")) return serveFiles(req, files_);
+    if (!std::strcmp(req->uri, "/buzzer")) {
+        char form[32];
+        uint32_t alerts = 0;
+        if (!readForm(req, form, sizeof form) || !number(form, "alerts", alerts, 1))
+            return web::fail(req, "400 Bad Request", "Invalid buzzer form");
+        if (!buzzer_.setAlerts(alerts == 1))
+            return web::fail(req, "500 Internal Server Error", "Could not save status tones");
+        return web::accepted(req, alerts ? "Status tones are on." : "Status tones are off.", "services");
+    }
+    if (!std::strcmp(req->uri, "/find")) {
+        if (req->content_len) return web::fail(req, "400 Bad Request", "Unexpected request body");
+        if (!buzzer_.cue(Buzzer::Cue::Find))
+            return web::fail(req, "409 Conflict", "The buzzer is busy.");
+        return web::accepted(req, "Playing a tone on GPIO1.", "services");
+    }
     if (!std::strcmp(req->uri, "/update")) return update(req, false);
     if (!std::strcmp(req->uri, "/update/recovery")) return update(req, true);
     if (!std::strcmp(req->uri, "/remote")) return remoteSettings(req);
@@ -204,7 +219,8 @@ esp_err_t Portal::settingsPage(httpd_req_t *req) {
     trustedScpiHosts_.text(hosts);
     return web::settings(req, network_.wifiPower(), network_.wifiBand(), network_.wifiBandSupported(), signal_.load(),
                          network_.developmentAllowed(), network_.developmentEnabled(),
-                         swdReady_.load(), swdFailed_.load(), remote_.enabled(), remote_.connected(), hosts);
+                         swdReady_.load(), swdFailed_.load(), remote_.enabled(), remote_.connected(), hosts,
+                         buzzer_.alerts());
 }
 
 esp_err_t Portal::scpiHostSettings(httpd_req_t *req) {
@@ -254,6 +270,11 @@ esp_err_t Portal::remoteSettings(httpd_req_t *req) {
 }
 
 esp_err_t Portal::update(httpd_req_t *req, bool recovery) {
+    if (!recovery && buzzer_.alerts()) {
+        buzzer_.markBoot();
+        buzzer_.cue(Buzzer::Cue::Update);
+        vTaskDelay(pdMS_TO_TICKS(400)); // The main loop plays the tone before updating() stops it.
+    }
     updating_.store(true);
     const struct ClearActivity {
         std::atomic<bool> &active;
@@ -284,6 +305,7 @@ void Portal::poll(bool up, bool swdReady) {
     if (server_) return;
     static constexpr const char *Paths[] = {
         "/", "/mode", "/join", "/services", "/remote", "/scpi-hosts", "/development", "/swd", "/time",
+        "/buzzer", "/find",
         "/tx-power", "/wifi-band", "/ap-password", "/language", "/files", "/update", "/update/recovery", "/update/status", "/signal",
 #if OPENOSC_PANEL_BUNDLE
         "/panel", "/panel/", "/panel/download",

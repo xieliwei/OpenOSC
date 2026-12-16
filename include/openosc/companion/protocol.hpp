@@ -17,8 +17,10 @@ inline constexpr uint8_t Version = 0xC2;
 enum class Command : uint8_t {
     Hello = 1, Sleep, Status, Mode, Scan, Network, Join, Bluetooth, Tcp, Idle, Clock, Exchange, PrepareSwd, EnterSwd,
     FetchReply, WifiPower, FileExchange, DevelopmentMode, ReleaseLink, Link, Stream, Buzzer, BuzzerHold,
-    WifiBand
+    WifiBand, BuzzerAlerts
 };
+// BuzzerAlerts: one byte, 0 or 1. The module stores it and uses it for its own status tones.
+// A module that does not know the command answers Failed. Find-me on the web page does not use it.
 // WifiBand: an empty request reads the access-point band; one byte (WifiBand) sets it. The reply is
 // {result, access-point band, support, station band mask, station channel, station generation}.
 // support bit WifiBand5GHz means the module can use 5 GHz. The station mask is 0 when it is not

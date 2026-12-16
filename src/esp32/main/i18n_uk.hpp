@@ -195,6 +195,18 @@ inline constexpr char DictionaryUk[] = R"json({
   "Settings could not be queued": "Не вдалося поставити налаштування в чергу",
   "The hostname list is too long.": "Список імен хостів задовгий.",
   "Unexpected request body": "Неочікуване тіло запиту",
+  "Buzzer": "Зумер",
+  "Optional tones on GPIO1. Status tones play only while the module is awake. Find plays when you ask, even if status tones are off. Leave status tones off when GPIO1 is not wired.": "Необов’язкові тони на GPIO1. Тони стану звучать, лише поки модуль не спить. Пошук звучить на запит, навіть якщо тони вимкнено. Лишіть їх вимкненими, якщо GPIO1 не під’єднано.",
+  "Status tones": "Тони стану",
+  "Save status tones": "Зберегти тони стану",
+  "Find this module": "Знайти цей модуль",
+  "Play a tone on GPIO1.": "Відтворити тон на GPIO1.",
+  "Status tones are on.": "Тони стану увімкнено.",
+  "Status tones are off.": "Тони стану вимкнено.",
+  "Playing a tone on GPIO1.": "Відтворення тону на GPIO1.",
+  "The buzzer is busy.": "Зумер зайнятий.",
+  "Could not save status tones": "Не вдалося зберегти тони стану",
+  "Invalid buzzer form": "Невірна форма зумера",
   "Unknown language": "Невідома мова"
 })json";
 }

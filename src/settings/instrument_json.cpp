@@ -430,14 +430,15 @@ bool InstrumentJson::parse(JsonObjectConst scope, JsonObjectConst meter, Prefere
     s.interleave = board::Current::Features.adcInterleave ? 2 : legacyInterleave;
     if (!number(scope, "interleave_mode", s.interleave)) return false;
     if (!(scope.containsKey("run_mode") ? number(scope,"run_mode",s.runMode) : boolean(scope,"high_performance",s.runMode)) || !boolean(scope,"roll_auto",s.rollAuto) ||
-        !boolean(scope, "longer_record", s.longerRecord) ||
+        !boolean(scope, "longer_record", s.longerRecord) || !boolean(scope, "capture_tone", s.captureTone) ||
         !choice(scope, "factory_record_format", s.factoryRecordFormat, factoryRecordFormats) ||
         !choice(meter, "display", output.meter.display, displays) ||
         !boolean(meter, "large_reading", output.meter.largeReading) ||
         !boolean(meter, "remember_function", output.meterRememberFunction) ||
         !choice(meter, "f2_priority", output.meter.f2Priority, f2Priorities) ||
         !boolean(meter, "statistics", output.meter.statistics) || !boolean(meter, "bar_graph", output.meter.bar) ||
-        !boolean(meter, "bar_scale_unit", output.meter.barUnit) || !boolean(meter,"auto",output.meter.automatic) ||
+        !boolean(meter, "bar_scale_unit", output.meter.barUnit) || !boolean(meter, "buzzer_alerts", output.meter.buzzerAlerts) ||
+        !boolean(meter,"auto",output.meter.automatic) ||
         !number(meter,"range_index",output.meter.range) || !choice(meter, "face", output.meter.face, faces) ||
         !choice(meter, "palette", output.meter.palette, palettes) || !choice(meter, "appearance_preset", output.meter.preset, presets)) return false;
     // A Statistics display saved with the statistics on (no longer offered) opens as Primary.
@@ -573,6 +574,7 @@ void InstrumentJson::encode(JsonObject scope, JsonObject meter, const Preference
     scope["run_mode"] = s.runMode;
     scope["roll_auto"]=bool(s.rollAuto);
     if (!s.longerRecord) scope["longer_record"] = false;
+    if (s.captureTone) scope["capture_tone"] = true;
     scope["interleave"]=s.interleave == 1;
     // Both: older ZT703S firmware reads only the boolean, so Auto reaches it as Off.
     if (board::Current::Features.interleaveControl()) scope["interleave_mode"] = s.interleave;
@@ -634,6 +636,7 @@ void InstrumentJson::encode(JsonObject scope, JsonObject meter, const Preference
     voltageWarning(meter, values.meter);
     currentLoop(meter, values.meter.currentLoop);
     if (board::Current::Features.diodeTones && values.meter.diodeTones) meter["diode_tones"] = true; // Absent while off.
+    if (values.meter.buzzerAlerts) meter["buzzer_alerts"] = true;
     const auto &temperature = values.meter.temperature;
     if (!(temperature == dmm::TemperatureSettings{})) {
         auto object = meter.createNestedObject("temperature");

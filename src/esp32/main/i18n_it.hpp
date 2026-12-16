@@ -195,6 +195,18 @@ inline constexpr char DictionaryIt[] = R"json({
   "Settings could not be queued": "Impossibile mettere in coda le impostazioni",
   "The hostname list is too long.": "L'elenco degli hostname è troppo lungo.",
   "Unexpected request body": "Contenuto della richiesta imprevisto",
+  "Buzzer": "Cicalino",
+  "Optional tones on GPIO1. Status tones play only while the module is awake. Find plays when you ask, even if status tones are off. Leave status tones off when GPIO1 is not wired.": "Toni opzionali su GPIO1. I toni di stato suonano solo mentre il modulo è sveglio. Trova suona su richiesta, anche se sono spenti. Lasciali spenti se GPIO1 non è collegato.",
+  "Status tones": "Toni di stato",
+  "Save status tones": "Salva toni di stato",
+  "Find this module": "Trova questo modulo",
+  "Play a tone on GPIO1.": "Riproduci un tono su GPIO1.",
+  "Status tones are on.": "I toni di stato sono attivi.",
+  "Status tones are off.": "I toni di stato sono spenti.",
+  "Playing a tone on GPIO1.": "Riproduzione di un tono su GPIO1.",
+  "The buzzer is busy.": "Il cicalino è occupato.",
+  "Could not save status tones": "Impossibile salvare i toni di stato",
+  "Invalid buzzer form": "Modulo del cicalino non valido",
   "Unknown language": "Lingua sconosciuta"
 })json";
 }

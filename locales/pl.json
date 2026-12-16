@@ -1155,6 +1155,8 @@
         "companion_wireless_swd": "Bezprzewodowe SWD",
         "companion_wifi_mode": "Tryb Wi-Fi",
         "companion_wifi_band": "Pasmo AP",
+        "companion_buzzer_alerts": "Alarmy brzęczyka",
+        "companion_capture_tone": "Ton rejestracji",
         "companion_band_24": "2.4 GHz",
         "companion_band_5": "5 GHz",
         "companion_wifi_wep": "WEP",
