@@ -83,7 +83,8 @@ struct Preferences {
     // last confirmed Wi-Fi mode (protocol::Mode: 0 Off, 1 Station, 2 AccessPoint). At startup
     // serviceCompanion restores the power and re-applies the mode when the power bit is 1. Bit 3 = a
     // module is fitted: set once one answers, cleared when a start this boot gets no answer; only then
-    // does the status bar show the wireless glyph (companion::wirelessGlyph). Bits 4-7 are free.
+    // does the status bar show the wireless glyph (companion::wirelessGlyph). Bit 4 is Buzzer alerts.
+    // Bits 5-7 are free.
     uint8_t companionState = 0;
     uint8_t companionPower() const { return companionState & 1; }
     uint8_t companionWifiMode() const { return (companionState >> 1) & 3; }
@@ -91,6 +92,10 @@ struct Preferences {
     void setCompanionPower(bool on) { companionState = (uint8_t)((companionState & ~1u) | (on ? 1u : 0u)); }
     void setCompanionWifiMode(uint8_t mode) { companionState = (uint8_t)((companionState & ~6u) | ((mode & 3u) << 1)); }
     void setCompanionInstalled(bool fitted) { companionState = (uint8_t)((companionState & ~8u) | (fitted ? 8u : 0u)); }
+    // Settings > Wireless Module > Wi-Fi options > Buzzer alerts. Off until a buzzer is fitted on
+    // GPIO1. Does not change Diode tones. Voltage-warning chirps and the module's status tones use it.
+    bool buzzerAlerts() const { return (companionState & 0x10) != 0; }
+    void setBuzzerAlerts(bool on) { companionState = uint8_t(on ? companionState | 0x10 : companionState & ~0x10); }
     GeneratorArrangement generatorArrangement; // The main GEN screen's blocks (default: frequency, preview, buttons).
     // Settings > Display > Swap CH1/CH2: 1 shows input CH1 as the on-screen CH2 and CH2 as CH1 in the
     // Scope view (plot::ChannelView); 0 (older files) as wired. In the padding after the 3-byte arrangement.

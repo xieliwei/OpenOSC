@@ -953,26 +953,26 @@ void test_diode_tones_settings_round_trip() {
 void test_buzzer_alert_settings_round_trip() {
     static char json[PreferencesJson::MaxBytes + 1];
     Preferences settings, decoded;
-    TEST_ASSERT_FALSE(settings.meter.buzzerAlerts);
-    TEST_ASSERT_FALSE(settings.scope.captureTone);
+    TEST_ASSERT_FALSE(settings.buzzerAlerts());
+    TEST_ASSERT_FALSE(settings.scope.captureTone());
     size_t bytes = PreferencesJson::encode(settings, json, sizeof json);
     TEST_ASSERT_GREATER_THAN_UINT(0, bytes);
     TEST_ASSERT_NULL(std::strstr(json, "\"buzzer_alerts\""));
     TEST_ASSERT_NULL(std::strstr(json, "\"capture_tone\""));
-    settings.meter.buzzerAlerts = true;
-    settings.scope.captureTone = true;
+    settings.setBuzzerAlerts(true);
+    settings.scope.setCaptureTone(true);
     TEST_ASSERT_TRUE(settings.valid());
     bytes = PreferencesJson::encode(settings, json, sizeof json);
     TEST_ASSERT_NOT_NULL(std::strstr(json, "\"buzzer_alerts\""));
     TEST_ASSERT_NOT_NULL(std::strstr(json, "\"capture_tone\""));
     TEST_ASSERT_TRUE(PreferencesJson::parse(json, bytes, decoded));
-    TEST_ASSERT_TRUE(decoded.meter.buzzerAlerts);
-    TEST_ASSERT_TRUE(decoded.scope.captureTone);
+    TEST_ASSERT_TRUE(decoded.buzzerAlerts());
+    TEST_ASSERT_TRUE(decoded.scope.captureTone());
     TEST_ASSERT_TRUE(PreferencesJson::parse("{\"schema\":1,\"scope\":{\"capture_tone\":false},\"multimeter\":{\"buzzer_alerts\":false}}",
                                            sizeof "{\"schema\":1,\"scope\":{\"capture_tone\":false},\"multimeter\":{\"buzzer_alerts\":false}}" - 1,
                                            decoded));
-    TEST_ASSERT_FALSE(decoded.meter.buzzerAlerts);
-    TEST_ASSERT_FALSE(decoded.scope.captureTone);
+    TEST_ASSERT_FALSE(decoded.buzzerAlerts());
+    TEST_ASSERT_FALSE(decoded.scope.captureTone());
     TEST_ASSERT_FALSE(PreferencesJson::parse("{\"schema\":1,\"multimeter\":{\"buzzer_alerts\":1}}",
                                             sizeof "{\"schema\":1,\"multimeter\":{\"buzzer_alerts\":1}}" - 1, decoded));
 }

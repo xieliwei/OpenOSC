@@ -370,7 +370,7 @@ size_t PreferencesJson::encode(const Preferences &values, char *output, size_t c
     if (!values.legacyIdentity) document["usb"]["legacy_identity"] = false;
     // companion: Wireless Module retention. Written only when it differs from the defaults (power off,
     // mode off, none fitted), so default settings and older files stay unchanged.
-    if (values.companionState) {
+    if (values.companionPower() || values.companionWifiMode() || values.companionInstalled()) {
         auto companion = document.createNestedObject("companion");
         if (values.companionPower()) companion["power"] = true;
         if (values.companionWifiMode()) companion["wifi_mode"] = companionWifiModes[values.companionWifiMode()];

@@ -457,14 +457,26 @@ bool InstrumentJson::parse(JsonObjectConst scope, JsonObjectConst meter, Prefere
     if (!(scope.containsKey("run_mode") ? number(scope,"run_mode",s.runMode) : boolean(scope,"high_performance",s.runMode))) return false;
 #endif
     if (!boolean(scope,"roll_auto",s.rollAuto) ||
-        !boolean(scope, "longer_record", s.longerRecord) || !boolean(scope, "capture_tone", s.captureTone) ||
+        !boolean(scope, "longer_record", s.longerRecord) ||
+        ![&] {
+            bool tone = s.captureTone();
+            if (!boolean(scope, "capture_tone", tone)) return false;
+            s.setCaptureTone(tone);
+            return true;
+        }() ||
         !choice(scope, "factory_record_format", s.factoryRecordFormat, factoryRecordFormats) ||
         !choice(meter, "display", output.meter.display, displays) ||
         !boolean(meter, "large_reading", output.meter.largeReading) ||
         !boolean(meter, "remember_function", output.meterRememberFunction) ||
         !choice(meter, "f2_priority", output.meter.f2Priority, f2Priorities) ||
         !boolean(meter, "statistics", output.meter.statistics) || !boolean(meter, "bar_graph", output.meter.bar) ||
-        !boolean(meter, "bar_scale_unit", output.meter.barUnit) || !boolean(meter, "buzzer_alerts", output.meter.buzzerAlerts) ||
+        !boolean(meter, "bar_scale_unit", output.meter.barUnit) ||
+        ![&] {
+            bool alerts = output.buzzerAlerts();
+            if (!boolean(meter, "buzzer_alerts", alerts)) return false;
+            output.setBuzzerAlerts(alerts);
+            return true;
+        }() ||
         !boolean(meter,"auto",output.meter.automatic) ||
         !number(meter,"range_index",output.meter.range) || !choice(meter, "face", output.meter.face, faces) ||
         !choice(meter, "palette", output.meter.palette, palettes) || !choice(meter, "appearance_preset", output.meter.preset, presets)) return false;
@@ -617,7 +629,7 @@ void InstrumentJson::encode(JsonObject scope, JsonObject meter, const Preference
 #endif
     scope["roll_auto"]=bool(s.rollAuto);
     if (!s.longerRecord) scope["longer_record"] = false;
-    if (s.captureTone) scope["capture_tone"] = true;
+    if (s.captureTone()) scope["capture_tone"] = true;
     scope["interleave"]=s.interleave == 1;
     // Both: older ZT703S firmware reads only the boolean, so Auto reaches it as Off.
     if (board::Current::Features.interleaveControl()) scope["interleave_mode"] = s.interleave;
@@ -637,7 +649,7 @@ void InstrumentJson::encode(JsonObject scope, JsonObject meter, const Preference
     trigger["type"] = triggerTypes[s.triggerType]; trigger["condition"] = triggerConditions[s.triggerCondition];
     trigger["level_2_codes"] = s.triggerLevel2;
     trigger["minimum_ns"] = s.triggerMinimumNs; trigger["maximum_ns"] = s.triggerMaximumNs;
-    if (s.triggerVideo || s.triggerVideoLine != 1) { // Written only when changed from the defaults.
+    if (s.triggerVideoEvent() || s.triggerVideoStandard() || s.triggerVideoLine != 1) { // Written only when changed from the defaults.
         trigger["video_standard"] = videoStandards[s.triggerVideoStandard()]; trigger["video_event"] = videoEvents[s.triggerVideoEvent() % 5];
         trigger["video_line"] = s.triggerVideoLine;
     }
@@ -691,7 +703,7 @@ void InstrumentJson::encode(JsonObject scope, JsonObject meter, const Preference
     currentLoop(meter, values.meter.currentLoop);
     if (values.meter.clamp != dmm::CurrentClamp::Off) meter["clamp_mv_per_a"] = dmm::CurrentClamp::millivoltsPerAmpere(values.meter.clamp);
     if (board::Current::Features.diodeTones && values.meter.diodeTones) meter["diode_tones"] = true; // Absent while off.
-    if (values.meter.buzzerAlerts) meter["buzzer_alerts"] = true;
+    if (values.buzzerAlerts()) meter["buzzer_alerts"] = true;
     const auto &temperature = values.meter.temperature;
     if (!(temperature == dmm::TemperatureSettings{})) {
         auto object = meter.createNestedObject("temperature");

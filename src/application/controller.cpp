@@ -349,8 +349,8 @@ void ApplicationController::applyPreferences() {
     battery_.trim(prefs_.batteryGainPermille, prefs_.batteryOffsetMv);
     view_.tooltips(prefs_.tooltipsHidden); // Boot and Reload settings JSON (GitHub #108).
     companion::link().zone(prefs_.utcOffsetQuarters); // Boot and Reload settings JSON: the saved time zone.
-    companion::link().buzzerAlerts(prefs_.meter.buzzerAlerts);
-    companion::link().captureTone(prefs_.scope.captureTone);
+    companion::link().buzzerAlerts(prefs_.buzzerAlerts());
+    companion::link().captureTone(prefs_.scope.captureTone());
     buzzerAlertsPush_ = true;
     dismissDisabledAdjustment();
     view_.menuContrast(prefs_.menuContrast); // GitHub #44: the menus drawn from now on.

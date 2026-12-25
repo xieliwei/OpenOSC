@@ -397,13 +397,13 @@ void ApplicationController::companionKeys(uint32_t keys, uint32_t now) {
         prefs_.utcOffsetQuarters = link.zone();
         changed(now);
     }
-    if (result == Outcome::Changed && prefs_.meter.buzzerAlerts != link.buzzerAlerts()) {
-        prefs_.meter.buzzerAlerts = link.buzzerAlerts();
+    if (result == Outcome::Changed && prefs_.buzzerAlerts() != link.buzzerAlerts()) {
+        prefs_.setBuzzerAlerts(link.buzzerAlerts());
         buzzerAlertsPush_ = true;
         changed(now);
     }
-    if (result == Outcome::Changed && prefs_.scope.captureTone != link.captureTone()) {
-        prefs_.scope.captureTone = link.captureTone();
+    if (result == Outcome::Changed && prefs_.scope.captureTone() != link.captureTone()) {
+        prefs_.scope.setCaptureTone(link.captureTone());
         changed(now);
     }
     if (result == Outcome::Changed && menu.item(navigator_.row()) == Menu::Wifi)
@@ -516,7 +516,7 @@ void ApplicationController::serviceCompanion(uint32_t now, scpi::Engine &engine)
         buzzerAlertsSeenOn_ = true;
     } else if (state == Link::State::Off || state == Link::State::Unavailable) buzzerAlertsSeenOn_ = false;
     if (buzzerAlertsPush_ && state == Link::State::On && link.status().reported &&
-        link.set(Command::BuzzerAlerts, prefs_.meter.buzzerAlerts))
+        link.set(Command::BuzzerAlerts, prefs_.buzzerAlerts()))
         buzzerAlertsPush_ = false;
     if (companionRestoreMode_ != 0xFF && state == Link::State::On && link.status().reported) {
         // An already awake module (for example after a wireless SWD install) keeps its active network.

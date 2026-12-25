@@ -51,14 +51,18 @@ struct ScopePreferences {
     decoding::Settings decoder;
     ScopeKeys keys; // AUTO and the F1-F4 holds on the waveform screen (Settings > Keys & tips > Scope shortcuts).
     // The video trigger's event (bits 0-2) and standard (bit 3), packed into the tail padding so that
-    // Preferences does not grow.
+    // Preferences does not grow. Bit 4 is the capture tone.
     uint8_t triggerVideo = 0;
     uint8_t triggerVideoEvent() const { return triggerVideo & 7; }
     uint8_t triggerVideoStandard() const { return triggerVideo >> 3 & 1; }
-    void triggerVideoMode(uint8_t standard, uint8_t event) { triggerVideo = uint8_t((standard & 1) << 3 | (event & 7)); }
+    void triggerVideoMode(uint8_t standard, uint8_t event) {
+        triggerVideo = uint8_t((triggerVideo & 0x10) | (standard & 1) << 3 | (event & 7));
+    }
     // Settings > Wireless Module > Wi-Fi options > Capture tone. Off by default. A finished Single
-    // shot chirps once, and only while Buzzer alerts is on.
-    bool captureTone = false;
+    // shot chirps once, and only while Buzzer alerts is on. Packed into triggerVideo so Preferences
+    // keeps its stack budget.
+    bool captureTone() const { return (triggerVideo & 0x10) != 0; }
+    void setCaptureTone(bool on) { triggerVideo = uint8_t(on ? triggerVideo | 0x10 : triggerVideo & ~0x10); }
     bool valid() const;
 };
 struct MeterPreferences {
@@ -72,9 +76,6 @@ struct MeterPreferences {
     // capability always keep it off. Packed with bar, face and palette into one 32-bit word so
     // Preferences keeps its stack budget.
     bool diodeTones = false;
-    // Settings > Wireless Module > Wi-Fi options > Buzzer alerts. Off until a buzzer is fitted on
-    // GPIO1. Does not change Diode tones. Voltage-warning chirps and the module's status tones use it.
-    bool buzzerAlerts = false;
     // Measurement > Function keys > F2 priority (GitHub #521): the function F2 starts on when it is
     // pressed from another key's group. 0 Default (the first, or the last one with Remember function),
     // then Resistance, Continuity, Diode and Capacitance (dmm::Function from Resistance on).
